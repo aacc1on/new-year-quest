@@ -5,11 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>.</title>
+<link rel="icon" type="image/svg+xml" href="assets/eye.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Keeper">
+<meta property="og:title" content=".">
+<meta property="og:description" content="Ask the Keeper.">
+<meta property="og:image" content="https://aacc1on.github.io/new-year-quest/assets/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #2b2b2b; font: 14px/1.6 Georgia, serif; }
   main { height: 100%; display: grid; place-items: center; text-align: center; }
   p { margin: 0; letter-spacing: .3em; }
-  .eye { font-size: 42px; color: #111; letter-spacing: 0; margin-bottom: 18px; animation: b 6s infinite; }
+  .eye { width: 150px; height: 150px; margin: 0 auto 22px; border-radius: 50%; display: block; animation: b 6s infinite, g 6s ease-in-out infinite; }
+  @keyframes g { 0%, 100% { box-shadow: 0 0 28px rgba(216,178,110,.18) } 50% { box-shadow: 0 0 46px rgba(216,178,110,.38) } }
   @keyframes b { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
   ::selection { background: #d8b26e; color: #000; }
 </style>
@@ -17,7 +29,7 @@
 <body>
 <main>
   <div>
-    <div class="eye">◉</div>
+    <img class="eye" src="assets/eye.svg" alt="">
     <p>there is nothing here.</p>
     <p style="color:#000">the doors are opened by the Keeper. ask the Keeper.</p>
   </div>
