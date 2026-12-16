@@ -1,0 +1,45 @@
+/* Door V: garden green, paper and coffee */
+.theme-garden {
+  --bg: #f4efe3; --bg2: #e3e9d6; --card: rgba(255,253,246,.86); --line: rgba(47,74,50,.16);
+  --gold: #4f7a4a; --gold2: #2f4a32; --cream: #2b2a22; --muted: #6f6a58; --bad: #b5452f; --good: #2e7d4f;
+  --accent: #8a5a32; --cellbg: rgba(47,74,50,.05); --cardface: #fffdf6; --grid: rgba(47,74,50,.22);
+  --serif: "Fraunces", Georgia, serif; --sans: "Work Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+.theme-garden { background: radial-gradient(1100px 650px at 50% -10%, #fffdf4 0%, var(--bg) 45%, var(--bg2) 100%) fixed; }
+.theme-garden .card { box-shadow: 0 30px 80px rgba(47,74,50,.14); }
+.theme-garden h1, .theme-garden h2 { font-weight: 400; }
+.theme-garden .story { font: 400 20px/1.55 var(--serif); }
+.theme-garden button { background: linear-gradient(180deg, #6b9a62, #3f6640); color: #fff; }
+.theme-garden button.ghost { background: transparent; color: var(--gold); }
+.theme-garden button.link { background: none; color: var(--muted); }
+.theme-garden .answer input { background: #fff; }
+.theme-garden .letter { font: 400 20px/1.7 var(--serif); }
+
+/* polaroid + exif */
+.polaroid { width: min(420px, 100%); margin: 18px auto 8px; background: #fff; padding: 14px 14px 46px; box-shadow: 0 14px 40px rgba(0,0,0,.18); transform: rotate(-1.5deg); position: relative; }
+.polaroid svg { display: block; width: 100%; height: auto; }
+.polaroid .cap { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: italic 400 18px var(--serif); color: #555; }
+.exif { margin: 16px auto; width: min(460px, 100%); }
+.exif summary { cursor: pointer; font: 600 14px var(--mono); color: var(--gold); text-align: center; list-style: none; }
+.exif summary::-webkit-details-marker { display: none; }
+.exif table { width: 100%; border-collapse: collapse; margin-top: 10px; font: 400 13px/1.5 var(--mono); background: #1d211c; color: #cfe3c6; border-radius: 10px; overflow: hidden; }
+.exif td { padding: 5px 12px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+.exif td:first-child { color: #8fae86; white-space: nowrap; }
+.exif .red { background: #cfe3c6; color: #cfe3c6; border-radius: 3px; }
+
+/* map pins */
+.pins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+.pin { background: var(--cardface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.pin b { font: 600 13px var(--mono); color: var(--gold); letter-spacing: .08em; }
+.pin p { margin: 6px 0 0; }
+@media (max-width: 560px) { .pins { grid-template-columns: 1fr; } }
+
+/* receipt */
+.receipt { width: min(340px, 100%); margin: 18px auto; background: #fffef9; color: #222; font: 400 14px/1.55 var(--mono); padding: 22px 20px 26px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  -webkit-mask: radial-gradient(8px at 50% 100%, #0000 98%, #000) 50% 100% / 16px 100% repeat-x;
+          mask: radial-gradient(8px at 50% 100%, #0000 98%, #000) 50% 100% / 16px 100% repeat-x; transform: rotate(.8deg); }
+.receipt .c { text-align: center; }
+.receipt .hr { border-top: 1px dashed #999; margin: 10px 0; }
+.receipt .row { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 6px; }
+.receipt .tot { display: flex; justify-content: space-between; font-weight: 600; }
+.receipt .small { font-size: 12px; color: #666; }
