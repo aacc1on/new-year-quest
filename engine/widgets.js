@@ -265,4 +265,61 @@
       print(spec.motd, "motd"); prompt();
     })();
   };
+  // ---------- Spot the difference: data-spots='[{x,y,r,l}]', two <template>s (before, after) ----------
+  W.diff = (el, n) => {
+    const spots = JSON.parse(el.dataset.spots), tpl = el.querySelectorAll("template");
+    const k = "d" + n, found = load(k, []); // indexes in the order found
+    const box = document.createElement("div");
+    box.innerHTML = `<div class="diff"><figure>${tpl[0].innerHTML}<figcaption>before</figcaption></figure>
+      <figure>${tpl[1].innerHTML}<figcaption>after</figcaption></figure></div>
+      <div class="slots">${spots.map(() => "<span></span>").join("")}</div><p class="tries"></p>`;
+    const svgs = [...box.querySelectorAll("svg")];
+    const NS = "http://www.w3.org/2000/svg";
+    function mark(i) {
+      for (const svg of svgs) {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", spots[i].x); c.setAttribute("cy", spots[i].y); c.setAttribute("r", spots[i].r);
+        c.setAttribute("class", "spot"); svg.appendChild(c);
+      }
+    }
+    function paint() {
+      box.querySelectorAll(".slots span").forEach((s, j) => { s.textContent = found[j] !== undefined ? spots[found[j]].l : ""; s.classList.toggle("on", found[j] !== undefined); });
+      box.querySelector(".tries").textContent = found.length === spots.length
+        ? "All seven found. Seven letters, but in the wrong order. Unscramble them."
+        : `Differences found: ${found.length} / ${spots.length}`;
+    }
+    for (const svg of svgs) svg.addEventListener("click", (e) => {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const i = spots.findIndex((s, j) => !found.includes(j) && Math.hypot(p.x - s.x, p.y - s.y) <= s.r);
+      if (i < 0) { svg.classList.remove("miss"); void svg.offsetWidth; svg.classList.add("miss"); return; }
+      found.push(i); save(k, found); mark(i); paint();
+    });
+    found.forEach(mark);
+    el.replaceWith(box); paint();
+  };
+
+  // ---------- Braid helper: a zigzag grid she can fill in by hand ----------
+  W.braid = (el, n) => {
+    const len = +el.dataset.length, rails = +(el.dataset.rails || 3);
+    const k = "b" + n, st = load(k, {});
+    const pat = []; let r = 0, d = 1;
+    for (let i = 0; i < len; i++) { pat.push(r); if (r === 0) d = 1; else if (r === rails - 1) d = -1; r += d; }
+    const wrap = document.createElement("div"); wrap.className = "braid-wrap";
+    const t = document.createElement("table"); t.className = "braid";
+    for (let y = 0; y < rails; y++) {
+      const tr = t.insertRow();
+      for (let x = 0; x < len; x++) {
+        const td = tr.insertCell();
+        if (pat[x] === y) {
+          const inp = document.createElement("input"); inp.maxLength = 1; inp.value = st[x] || "";
+          inp.addEventListener("input", () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "").slice(-1); st[x] = inp.value; save(k, st); read(); });
+          td.appendChild(inp); td.className = "on";
+        }
+      }
+    }
+    const out = document.createElement("p"); out.className = "braid-read mono";
+    function read() { out.textContent = "Reading the zigzag: " + [...Array(len)].map((_, x) => st[x] || "·").join(""); }
+    wrap.append(t); el.replaceWith(wrap); wrap.after(out); read();
+  };
 })();

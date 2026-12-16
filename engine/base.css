@@ -149,7 +149,7 @@ ol.sentences li::marker { color: var(--gold); }
 table.nono { border-collapse: collapse; margin: 0 auto; user-select: none; touch-action: manipulation; }
 table.nono td { padding: 0; }
 table.nono td.cell {
-  width: 22px; height: 22px; border: 1px solid rgba(243,233,220,.18); cursor: pointer; position: relative;
+  width: 22px; height: 22px; border: 1px solid var(--grid, rgba(243,233,220,.18)); cursor: pointer; position: relative;
 }
 table.nono td.cell.f { background: var(--cream); }
 table.nono td.cell.x::after { content: "·"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
@@ -169,6 +169,8 @@ footer { text-align: center; padding-bottom: 30px; }
 
 /* ---------- Print: black & white, only the puzzle ---------- */
 @media print {
+  .braid-wrap, .braid-read { display: none !important; }
+  .diff svg { box-shadow: none; }
   @page { size: A4; margin: 14mm; }
   body { background: #fff !important; color: #000; font-size: 12pt; }
   #fx, .no-print, .top, footer, .answer, .msg, details, .story, .aside, .tools, .gained, h2, .eyebrow, #gate { display: none !important; }
@@ -253,3 +255,22 @@ table.logic td.v2 { color: var(--accent, #e26d8a); background: rgba(226,109,138,
 .term .line { display: flex; gap: 8px; }
 .term .ps { color: #1fd65f; white-space: nowrap; }
 .term input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #3bff7a; font: inherit; caret-color: #3bff7a; }
+
+/* ---------- Spot the difference ---------- */
+.diff { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 6px; }
+.diff figure { margin: 0; }
+.diff svg { width: 100%; height: auto; display: block; border-radius: 12px; cursor: crosshair; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+.diff svg.miss { animation: shake .35s; }
+.diff figcaption { text-align: center; font: 500 13px var(--sans); color: var(--muted); letter-spacing: .2em; text-transform: uppercase; margin-top: 6px; }
+.diff .spot { fill: none; stroke: var(--accent, #e26d8a); stroke-width: 4; stroke-dasharray: 6 4; animation: pop .5s ease; }
+@media (max-width: 560px) { .diff { grid-template-columns: 1fr; } }
+
+/* ---------- Braid ---------- */
+.strands { font: 600 clamp(15px, 3.2vw, 21px)/1.9 var(--mono); letter-spacing: .32em; background: var(--cellbg, rgba(0,0,0,.05)); border-radius: 12px; padding: 14px 18px; overflow-x: auto; white-space: nowrap; }
+.strands span { color: var(--muted); font-size: .7em; letter-spacing: 0; margin-right: 10px; }
+.example { font: 500 15px/1.4 var(--mono); background: var(--cellbg, rgba(0,0,0,.05)); padding: 10px 14px; border-radius: 10px; white-space: pre; overflow-x: auto; }
+.braid-wrap { overflow-x: auto; margin: 14px 0 4px; }
+table.braid { border-collapse: collapse; }
+table.braid td { width: 22px; height: 26px; padding: 0; text-align: center; }
+table.braid td.on input { width: 20px; height: 24px; border: 0; border-bottom: 2px solid var(--gold); background: transparent; text-align: center; font: 600 15px var(--mono); color: var(--gold2); text-transform: uppercase; padding: 0; outline: none; }
+.braid-read { word-break: break-all; color: var(--muted); }

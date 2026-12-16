@@ -113,14 +113,18 @@
   function mk(top) { return { x: Math.random() * cv.width, y: top ? -20 : Math.random() * cv.height, r: (Math.random() * 1.8 + .6) * devicePixelRatio, s: Math.random() * .6 + .25, w: Math.random() * 6.28 }; }
   if (cx && FX !== "none") {
     size(); addEventListener("resize", size);
-    flakes = [...Array(FX === "hearts" ? 26 : 90)].map(() => mk(false));
+    flakes = [...Array(FX === "hearts" ? 26 : FX === "petals" ? 34 : 90)].map(() => mk(false));
     const col = getComputedStyle(document.body);
     (function tick() {
       cx.clearRect(0, 0, cv.width, cv.height);
       for (const f of flakes) {
         f.y += (FX === "hearts" ? -.6 : 1) * f.s * devicePixelRatio * (burst ? 2 : 1); f.w += .01; f.x += Math.sin(f.w) * .3 * devicePixelRatio;
         if (f.y > cv.height + 20 || f.y < -30) { Object.assign(f, mk(true)); if (FX === "hearts") f.y = cv.height + 20; }
-        if (FX === "hearts") {
+        if (FX === "petals") {
+          cx.save(); cx.translate(f.x, f.y); cx.rotate(f.w * 2); cx.globalAlpha = .5;
+          cx.fillStyle = f.r > 1.6 * devicePixelRatio ? "#d8a1b6" : "#e9c9a8";
+          cx.beginPath(); cx.ellipse(0, 0, f.r * 2.6, f.r * 1.3, 0, 0, 6.28); cx.fill(); cx.restore();
+        } else if (FX === "hearts") {
           cx.font = `${f.r * 7}px serif`; cx.globalAlpha = .35; cx.fillText(f.r > 1.6 * devicePixelRatio ? "🐾" : "♥", f.x, f.y); cx.globalAlpha = 1;
         } else {
           cx.beginPath(); cx.fillStyle = burst && f.r > 2 ? col.getPropertyValue("--gold2") : "rgba(243,233,220,.55)";

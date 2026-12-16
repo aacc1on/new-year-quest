@@ -1,0 +1,16 @@
+/* Door IV: silk, champagne and plum */
+.theme-silk {
+  --bg: #fbf4ee; --bg2: #f1e2e6; --card: rgba(255,255,255,.82); --line: rgba(110,56,84,.16);
+  --gold: #9c5b7a; --gold2: #6e3854; --cream: #3e2433; --muted: #8a6b78; --bad: #c0392b; --good: #2e8b57;
+  --accent: #c2577d; --cellbg: rgba(110,56,84,.05); --cardface: #fff; --grid: rgba(110,56,84,.22);
+  --serif: "DM Serif Display", Georgia, serif; --sans: "DM Sans", system-ui, sans-serif;
+}
+.theme-silk { background: radial-gradient(1100px 650px at 50% -10%, #fff 0%, var(--bg) 45%, var(--bg2) 100%) fixed; }
+.theme-silk .card { box-shadow: 0 30px 80px rgba(110,56,84,.13); }
+.theme-silk h1, .theme-silk h2 { font-weight: 400; }
+.theme-silk .story { font: 400 20px/1.55 var(--serif); }
+.theme-silk button { background: linear-gradient(180deg, #b8708f, #8a4566); color: #fff; }
+.theme-silk button.ghost { background: transparent; color: var(--gold); }
+.theme-silk button.link { background: none; color: var(--muted); }
+.theme-silk .answer input { background: #fff; }
+.theme-silk .letter { font: 400 20px/1.7 var(--serif); }
