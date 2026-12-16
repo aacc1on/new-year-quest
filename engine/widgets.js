@@ -1,0 +1,268 @@
+// New puzzle widgets: wordoku (with ring sets), memory, logic grid, sliding picture, terminal.
+(() => {
+  "use strict";
+  const { load, save, norm, decrypt, celebrate } = KQ;
+  const W = KQ.WIDGETS;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------- Wordoku: data-letters, data-puzzle, data-rings='{"hazel":[..],"dark":[..]}' ----------
+  W.wordoku = (el, n) => {
+    const L = el.dataset.letters.replace(/\s/g, ""), P = el.dataset.puzzle, R = JSON.parse(el.dataset.rings || "{}");
+    const k = "w" + n, st = load(k, {});
+    const g = document.createElement("div");
+    g.className = "wordoku";
+    const cells = [...P].map((ch, i) => {
+      const cell = document.createElement("div");
+      cell.className = "wcell";
+      for (const [name, idx] of Object.entries(R)) if (idx.includes(i)) cell.classList.add("ring-" + name);
+      const inp = document.createElement("input");
+      inp.maxLength = 1; inp.setAttribute("aria-label", `row ${Math.floor(i / 9) + 1} column ${i % 9 + 1}`);
+      if (ch !== ".") { inp.value = ch; inp.readOnly = true; cell.classList.add("given"); inp.tabIndex = -1; }
+      else inp.value = st[i] || "";
+      inp.addEventListener("input", () => {
+        const v = inp.value.toUpperCase().slice(-1);
+        inp.value = L.includes(v) ? v : "";
+        st[i] = inp.value; save(k, st); check();
+        if (inp.value) cells.slice(i + 1).find((c) => !c.readOnly && !c.value)?.focus();
+      });
+      inp.addEventListener("keydown", (e) => {
+        const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key];
+        if (mv) { e.preventDefault(); cells[(i + mv + 81) % 81].focus(); }
+        if (e.key === "Backspace" && !inp.readOnly) { inp.value = ""; st[i] = ""; save(k, st); check(); }
+      });
+      cell.appendChild(inp); g.appendChild(cell); return inp;
+    });
+    function check() { // mark letters that repeat in a row, column or box (never reveals the solution)
+      cells.forEach((c) => c.parentElement.classList.remove("clash"));
+      const groups = [];
+      for (let a = 0; a < 9; a++) groups.push(
+        [...Array(9)].map((_, j) => a * 9 + j), [...Array(9)].map((_, j) => j * 9 + a),
+        [...Array(9)].map((_, j) => (Math.floor(a / 3) * 3 + Math.floor(j / 3)) * 9 + (a % 3) * 3 + (j % 3)));
+      for (const grp of groups) {
+        const seen = {};
+        grp.forEach((i) => { const v = cells[i].value; if (v) (seen[v] ||= []).push(i); });
+        Object.values(seen).forEach((ix) => ix.length > 1 && ix.forEach((i) => !cells[i].readOnly && cells[i].parentElement.classList.add("clash")));
+      }
+      const done = cells.every((c) => c.value) && !g.querySelector(".clash");
+      g.classList.toggle("solved", done);
+    }
+    el.replaceWith(g); check();
+  };
+
+  // ---------- Memory: data-word="WHISKERS" data-faces='["😺",...]' ----------
+  W.memory = (el, n) => {
+    const word = el.dataset.word, faces = JSON.parse(el.dataset.faces);
+    const k = "m" + n, st = load(k, { order: null, found: [], tries: 0 });
+    if (!st.order) { st.order = shuffle([...word].flatMap((_, i) => [i, i])); save(k, st); }
+    const box = document.createElement("div");
+    box.innerHTML = `<div class="slots">${[...word].map((_, i) => `<span data-i="${i}"></span>`).join("")}</div>
+      <div class="memory">${st.order.map((p, i) => `<button type="button" class="mcard" data-i="${i}" data-p="${p}">
+        <span class="back">♥</span><span class="front">${faces[p]}<small>${word[p]}</small></span></button>`).join("")}</div>
+      <p class="tries"></p>`;
+    const cards = [...box.querySelectorAll(".mcard")];
+    let open = [], busy = false;
+    function paint() {
+      cards.forEach((c) => c.classList.toggle("found", st.found.includes(+c.dataset.p)));
+      box.querySelectorAll(".slots span").forEach((s) => { const i = +s.dataset.i; s.textContent = st.found.includes(i) ? word[i] : ""; s.classList.toggle("on", st.found.includes(i)); });
+      box.querySelector(".tries").textContent = st.found.length === word.length
+        ? `All pairs found in ${st.tries} tries. The cats spelled a word for you.` : `Pairs found: ${st.found.length} / ${word.length}`;
+    }
+    box.addEventListener("click", (e) => {
+      const c = e.target.closest(".mcard");
+      if (!c || busy || c.classList.contains("open") || c.classList.contains("found")) return;
+      c.classList.add("open"); open.push(c);
+      if (open.length < 2) return;
+      st.tries++;
+      const [a, b] = open; open = [];
+      if (a.dataset.p === b.dataset.p) {
+        st.found.push(+a.dataset.p); save(k, st);
+        setTimeout(() => { a.classList.remove("open"); b.classList.remove("open"); paint(); }, 350);
+      } else {
+        busy = true; save(k, st);
+        setTimeout(() => { a.classList.remove("open"); b.classList.remove("open"); busy = false; paint(); }, 900);
+      }
+    });
+    el.replaceWith(box); paint();
+  };
+
+  // ---------- Logic grid: data-rows='["Mochi",..]' data-groups='[["Cushion",["rose",..]],["Toy",[..]]]' ----------
+  W.logic = (el, n) => {
+    const rows = JSON.parse(el.dataset.rows), groups = JSON.parse(el.dataset.groups);
+    const k = "l" + n, st = load(k, {});
+    const cols = groups.flatMap(([g, items]) => items.map((it, j) => ({ g, it, first: j === 0 })));
+    const t = document.createElement("table");
+    t.className = "logic";
+    t.innerHTML = `<thead><tr><th></th>${groups.map(([g, items]) => `<th colspan="${items.length}" class="grp">${esc(g)}</th>`).join("")}</tr>
+      <tr><th></th>${cols.map((c) => `<th class="${c.first ? "gs" : ""}"><span>${esc(c.it)}</span></th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r, y) => `<tr><th class="rn">${esc(r)}</th>${cols.map((c, x) => `<td class="${c.first ? "gs" : ""}" data-k="${y}-${x}"></td>`).join("")}</tr>`).join("")}</tbody>`;
+    const SYM = ["", "✗", "♥"];
+    const paint = () => t.querySelectorAll("td").forEach((td) => { const v = st[td.dataset.k] || 0; td.textContent = SYM[v]; td.className = (td.className.replace(/\bv\d\b/g, "").trim() + " v" + v).trim(); });
+    t.addEventListener("click", (e) => { const td = e.target.closest("td"); if (!td) return; st[td.dataset.k] = ((st[td.dataset.k] || 0) + 1) % 3; save(k, st); paint(); });
+    const wrap = document.createElement("div"); wrap.className = "logic-wrap"; wrap.append(t);
+    const note = document.createElement("p"); note.className = "rules small"; note.textContent = "Tap a cell once for ✗ (no), twice for ♥ (yes), three times to clear.";
+    el.replaceWith(wrap); wrap.after(note); paint();
+  };
+
+  // ---------- Sliding picture: <div data-widget="sliding" data-size="3"><template>SVG</template><div class="reward">…</div></div> ----------
+  W.sliding = (el, n) => {
+    const N = +(el.dataset.size || 3), svg = el.querySelector("template").innerHTML.trim();
+    const reward = el.querySelector(".reward");
+    const img = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+    const k = "s" + n;
+    let st = load(k, null);
+    const solvedArr = [...Array(N * N).keys()]; // value N*N-1 is the blank
+    if (!st) {
+      st = [...solvedArr]; let blank = N * N - 1, prev = -1;
+      for (let m = 0; m < 160; m++) {
+        const nb = neighbors(blank).filter((x) => x !== prev);
+        const pick = nb[Math.floor(Math.random() * nb.length)];
+        [st[blank], st[pick]] = [st[pick], st[blank]]; prev = blank; blank = pick;
+      }
+      save(k, st);
+    }
+    function neighbors(i) { const r = Math.floor(i / N), c = i % N, o = []; if (r) o.push(i - N); if (r < N - 1) o.push(i + N); if (c) o.push(i - 1); if (c < N - 1) o.push(i + 1); return o; }
+    const wrap = document.createElement("div"); wrap.className = "slide-wrap";
+    const board = document.createElement("div"); board.className = "slide"; board.style.setProperty("--n", N);
+    const moves = document.createElement("p"); moves.className = "rules small center";
+    wrap.append(board, moves);
+    reward.hidden = true;
+    function paint() {
+      board.innerHTML = "";
+      st.forEach((v, i) => {
+        const t = document.createElement("button"); t.type = "button"; t.className = "tile";
+        if (v === N * N - 1) t.classList.add("blank");
+        else {
+          t.style.backgroundImage = img;
+          t.style.backgroundSize = `${N * 100}% ${N * 100}%`;
+          t.style.backgroundPosition = `${(v % N) / (N - 1) * 100}% ${Math.floor(v / N) / (N - 1) * 100}%`;
+          t.innerHTML = `<small>${v + 1}</small>`;
+        }
+        t.onclick = () => {
+          const b = st.indexOf(N * N - 1);
+          if (!neighbors(b).includes(i)) return;
+          [st[b], st[i]] = [st[i], st[b]]; save(k, st); paint();
+        };
+        board.appendChild(t);
+      });
+      const done = st.every((v, i) => v === i);
+      board.classList.toggle("done", done);
+      if (done) {
+        board.innerHTML = ""; board.style.backgroundImage = img; board.classList.add("whole");
+        moves.textContent = "";
+        if (reward.hidden) { reward.hidden = false; celebrate(); }
+      } else moves.textContent = "Tap a tile next to the empty space to slide it. The small numbers show where each piece belongs.";
+    }
+    el.replaceWith(wrap); wrap.after(reward); paint();
+  };
+
+  // ---------- Terminal: <div data-widget="terminal"><script type="application/json">{motd, root}</script></div> ----------
+  // Directories are objects with names ending in "/". A locked directory is {"__lock": {s,i,c}}.
+  W.terminal = (el, n) => {
+    const spec = JSON.parse(el.querySelector("script").textContent);
+    const k = "t" + n, keys = load(k, {}); // path -> password that opened it
+    const root = spec.root;
+    let cwd = [];
+    const hist = []; let hi = 0;
+    const term = document.createElement("div"); term.className = "term";
+    term.innerHTML = `<div class="out"></div><form class="line"><span class="ps"></span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command"></form>`;
+    const out = term.querySelector(".out"), input = term.querySelector("input"), ps = term.querySelector(".ps");
+    const path = () => "~" + (cwd.length ? "/" + cwd.join("/") : "");
+    const prompt = () => { ps.textContent = `guest@keeper:${path()}$`; };
+    const print = (txt, cls = "") => { const d = document.createElement("div"); d.className = cls; d.textContent = txt; out.appendChild(d); term.scrollTop = term.scrollHeight; };
+    function dirAt(parts) {
+      let d = root;
+      for (const p of parts) { d = d[p + "/"]; if (!d || d.__lock) return d; }
+      return d;
+    }
+    async function openLock(parts, pass) {
+      const parent = dirAt(parts.slice(0, -1)), name = parts[parts.length - 1] + "/";
+      const node = parent?.[name];
+      if (!node?.__lock) return false;
+      const files = await decrypt(node.__lock, norm(pass));
+      if (!files) return false;
+      parent[name] = files; keys[parts.join("/")] = pass; save(k, keys);
+      return true;
+    }
+    function resolve(arg) {
+      const parts = arg === "~" ? [] : [...(arg.startsWith("~/") ? [] : cwd)];
+      for (const p of arg.replace(/^~\/?/, "").split("/").filter(Boolean)) { if (p === "..") parts.pop(); else if (p !== ".") parts.push(p); }
+      return parts;
+    }
+    const CMDS = {
+      help() {
+        print(["Commands you can use:",
+          "  ls            list the files here",
+          "  ls -a         list ALL files, even the hidden ones",
+          "  cat <file>    read a file            (example: cat README.txt)",
+          "  cd <folder>   go into a folder       (cd ..  goes back)",
+          "  unlock <folder> <password>   open a locked folder",
+          "  pwd, whoami, clear"].join("\n"));
+      },
+      ls(args) {
+        const all = args.includes("-a");
+        const d = dirAt(cwd);
+        const names = Object.keys(d).filter((x) => all || !x.startsWith("."));
+        print(names.length ? names.map((x) => (d[x]?.__lock ? "🔒 " : x.endsWith("/") ? "📁 " : "   ") + x).join("\n") : "(empty)");
+      },
+      cd([a = "~"]) {
+        const parts = resolve(a), d = dirAt(parts);
+        if (d === undefined || typeof d !== "object") return print(`cd: ${a}: no such folder`, "err");
+        if (d.__lock) return print(`cd: ${a}: this folder is locked 🔒. Try: unlock ${parts[parts.length - 1]} <password>`, "err");
+        cwd = parts;
+      },
+      cat([a]) {
+        if (!a) return print("cat: which file? Example: cat README.txt", "err");
+        const parts = resolve(a), name = parts.pop(), d = dirAt(parts);
+        const f = d && !d.__lock ? d[name] : undefined;
+        if (typeof f !== "string") return print(f && typeof f === "object" ? `cat: ${a} is a folder. Use cd ${a}` : `cat: ${a}: no such file`, "err");
+        print(f, f.includes("flag{") ? "flag" : "");
+        if (f.includes("flag{")) celebrate();
+      },
+      async unlock([a, ...rest]) {
+        const pass = rest.join(" ");
+        if (!a || !pass) return print("usage: unlock <folder> <password>", "err");
+        const parts = resolve(a.replace(/\/$/, "")), d = dirAt(parts);
+        if (d === undefined) return print(`unlock: ${a}: no such folder`, "err");
+        if (!d.__lock) return print(`unlock: ${a} is already open.`);
+        print("checking…", "dim");
+        if (await openLock(parts, pass)) print(`🔓 ${a} is open. Welcome in.`, "ok");
+        else print("✗ Wrong password. The lock stays closed.", "err");
+      },
+      pwd() { print("/home/guest" + path().slice(1)); },
+      whoami() { print("guest. Although the Keeper says you have the most beautiful eyes in this network."); },
+      clear() { out.innerHTML = ""; },
+      meow() { print(" /\\_/\\\n( o.o )  meow.\n > ^ <   (the cats from the last door say hi)"); },
+      sudo() { print("Nice try. The Keeper sees everything. 👁", "err"); },
+      date() { print(new Date().toString()); },
+      echo(args) { print(args.join(" ")); },
+    };
+    term.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const line = input.value.trim(); input.value = "";
+      print(`${ps.textContent} ${line}`, "cmd");
+      if (!line) return;
+      hist.push(line); hi = hist.length;
+      const [c, ...args] = line.split(/\s+/);
+      const fn = CMDS[c.toLowerCase()];
+      if (fn) await fn(args); else print(`${c}: command not found. Type help`, "err");
+      prompt(); term.scrollTop = term.scrollHeight;
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" && hi > 0) { input.value = hist[--hi]; e.preventDefault(); }
+      if (e.key === "ArrowDown") { input.value = hist[++hi] ?? ""; hi = Math.min(hi, hist.length); e.preventDefault(); }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const parts = input.value.split(" "), last = parts.pop();
+        const d = dirAt(cwd), m = Object.keys(d || {}).filter((x) => x.startsWith(last));
+        if (m.length === 1) input.value = [...parts, m[0]].join(" ");
+      }
+    });
+    term.addEventListener("click", () => input.focus());
+    el.replaceWith(term);
+    (async () => { // re-open folders unlocked before (in path order)
+      for (const p of Object.keys(keys).sort((a, b) => a.split("/").length - b.split("/").length)) await openLock(p.split("/"), keys[p]);
+      print(spec.motd, "motd"); prompt();
+    })();
+  };
+})();

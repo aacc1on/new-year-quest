@@ -1,0 +1,17 @@
+/* Door II: rose, blush and burgundy, a soft light theme */
+.theme-rose {
+  --bg: #fdeef1; --bg2: #f9dbe2; --card: rgba(255,255,255,.78); --line: rgba(122,38,58,.18);
+  --gold: #c2496b; --gold2: #8e2442; --cream: #4a1e2a; --muted: #8d5f6b; --bad: #c0392b; --good: #2e8b57;
+  --accent: #e26d8a; --cardface: #fff7f9; --cellbg: rgba(255,255,255,.6);
+  --serif: "Playfair Display", Georgia, serif; --sans: "Nunito", system-ui, sans-serif;
+}
+.theme-rose { background: radial-gradient(1000px 600px at 50% -10%, #fff 0%, var(--bg) 45%, var(--bg2) 100%) fixed; }
+.theme-rose .card { box-shadow: 0 30px 80px rgba(142,36,66,.15); }
+.theme-rose button { background: linear-gradient(180deg, #ef8aa5, #c2496b); color: #fff; }
+.theme-rose button.ghost { background: transparent; color: var(--gold); }
+.theme-rose button.link { background: none; color: var(--muted); }
+.theme-rose .answer input { background: #fff; }
+.theme-rose .mcard { background: none; }
+.theme-rose .slide .tile { background-color: transparent; }
+.theme-rose .story { font-size: 19px; }
+.theme-rose h1, .theme-rose h2 { font-weight: 600; }

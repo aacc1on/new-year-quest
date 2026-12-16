@@ -4,42 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>A Quest in Dark Brown</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<title>.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #2b2b2b; font: 14px/1.6 Georgia, serif; }
+  main { height: 100%; display: grid; place-items: center; text-align: center; }
+  p { margin: 0; letter-spacing: .3em; }
+  .eye { font-size: 42px; color: #111; letter-spacing: 0; margin-bottom: 18px; animation: b 6s infinite; }
+  @keyframes b { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+  ::selection { background: #d8b26e; color: #000; }
+</style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
-
-<header class="top no-print">
-  <div class="brand">✦ A Quest in Dark Brown</div>
-  <div id="fragments" class="fragments" aria-label="Collected fragments"></div>
-</header>
-
-<main id="app">
-  <section id="gate" class="card intro">
-    <p class="eyebrow">New Year 2027 · a little quest</p>
-    <h1>Some things are worth<br><em>looking into.</em></h1>
-    <p class="story">This is a chain of small puzzles: grids, words, a lock, a secret note. Each answer opens the next chapter,
-    and each chapter gives you a small piece of something. Collect all of them.</p>
-    <p class="story">To begin, you need the word hidden in your invitation letter.</p>
-    <form class="answer" data-step="0">
-      <input name="a" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="the hidden word" aria-label="Answer">
-      <button>Begin</button>
-    </form>
-    <p class="msg" role="status"></p>
-    <details class="hint"><summary>Hint</summary>Read the poem from top to bottom, but only the very first letter of each line.</details>
-  </section>
-  <section id="stage" class="card" hidden></section>
+<main>
+  <div>
+    <div class="eye">◉</div>
+    <p>there is nothing here.</p>
+    <p style="color:#000">the doors are opened by the Keeper. ask the Keeper.</p>
+  </div>
 </main>
-
-<footer class="no-print">
-  <button id="reset" class="link">start over</button>
-</footer>
-
-<script src="data.js"></script>
-<script src="app.js"></script>
+<!-- You are early. Or you are curious. Both are good signs. -->
 </body>
 </html>

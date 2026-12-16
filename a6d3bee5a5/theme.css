@@ -1,0 +1,20 @@
+/* Door III: green phosphor terminal */
+.theme-terminal {
+  --bg: #000; --bg2: #020a04; --card: rgba(2,10,4,.92); --line: rgba(59,255,122,.22);
+  --gold: #3bff7a; --gold2: #9dffbf; --cream: #c8ffd9; --muted: #5fbf82; --bad: #ff6b6b; --good: #ffe066;
+  --serif: "VT323", monospace; --sans: "JetBrains Mono", monospace; --mono: "JetBrains Mono", monospace;
+}
+.theme-terminal { background: #000; }
+.theme-terminal::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+.theme-terminal h1, .theme-terminal h2 { font-weight: 400; letter-spacing: .03em; text-shadow: 0 0 12px rgba(59,255,122,.5); }
+.theme-terminal h2 { font-size: 44px; }
+.theme-terminal .story { font: 15px/1.6 var(--sans); }
+.theme-terminal .card { border-radius: 4px; box-shadow: 0 0 40px rgba(59,255,122,.08); }
+.theme-terminal button { background: #3bff7a; color: #001a08; border-radius: 4px; }
+.theme-terminal button.link { background: none; color: var(--muted); }
+.theme-terminal .brand { font: 26px "VT323", monospace; text-shadow: 0 0 10px rgba(59,255,122,.6); }
+.theme-terminal .brand::after { content: "_"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.whisper { color: var(--card); font-size: 12px; margin-top: 30px; }
+.whisper::selection { background: #3bff7a; color: #000; }
