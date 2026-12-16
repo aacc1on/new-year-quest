@@ -226,8 +226,8 @@
         if (d === undefined) return print(`unlock: ${a}: no such folder`, "err");
         if (!d.__lock) return print(`unlock: ${a} is already open.`);
         print("checking…", "dim");
-        if (await openLock(parts, pass)) print(`🔓 ${a} is open. Welcome in.`, "ok");
-        else print("✗ Wrong password. The lock stays closed.", "err");
+        if (await openLock(parts, pass)) { print(`🔓 ${a} is open. Welcome in.`, "ok"); KQ.report("sub", { step: n, label: "unlocked " + parts.join("/") }); }
+        else { print("✗ Wrong password. The lock stays closed.", "err"); KQ.report("wrong", { step: n, guess: (`unlock ${a} ` + pass).slice(0, 60) }); }
       },
       pwd() { print("/home/guest" + path().slice(1)); },
       whoami() { print("guest. Although the Keeper says you have the most beautiful eyes in this network."); },

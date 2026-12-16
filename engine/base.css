@@ -274,3 +274,5 @@ table.braid { border-collapse: collapse; }
 table.braid td { width: 22px; height: 26px; padding: 0; text-align: center; }
 table.braid td.on input { width: 20px; height: 24px; border: 0; border-bottom: 2px solid var(--gold); background: transparent; text-align: center; font: 600 15px var(--mono); color: var(--gold2); text-transform: uppercase; padding: 0; outline: none; }
 .braid-read { word-break: break-all; color: var(--muted); }
+.askhint { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.askhint a { color: var(--gold); }

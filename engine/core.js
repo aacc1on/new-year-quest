@@ -10,6 +10,18 @@
   const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+  // ---------- progress for the Keeper (which step, wrong tries), so hints can come through the bot ----------
+  const urlP = new URLSearchParams(location.search).get("p");
+  if (urlP) localStorage.setItem("kq:player", urlP);
+  function report(ev, data = {}) {
+    if (!Q.track) return;
+    try {
+      const body = JSON.stringify({ p: localStorage.getItem("kq:player") || "", door: Q.n, slug: Q.id, ev, ...data });
+      if (!navigator.sendBeacon?.(Q.track, new Blob([body], { type: "text/plain" })))
+        fetch(Q.track, { method: "POST", body, mode: "no-cors", keepalive: true }).catch(() => {});
+    } catch { /* never break the puzzle */ }
+  }
+
   async function decrypt(b, key) {
     try {
       const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), "PBKDF2", false, ["deriveKey"]);
@@ -54,10 +66,11 @@
     }
     if (p.final) celebrate();
     if (fresh) window.scrollTo({ top: 0, behavior: "smooth" });
+    report("at", { step: p.n, total: p.total, final: !!p.final, fresh: !!fresh });
   }
   window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
 
-  const WRONG = ["Not quite. Look again.", "No. Try once more.", "Close your eyes, open them, try again.", "Not this one. Maybe a hint?"];
+  const WRONG = ["Not quite. Look again.", "No. Try once more.", "Close your eyes, open them, try again.", "Not this one. The Keeper gives hints: /hint"];
   async function submit(step, raw, msg, form) {
     const key = current && current.n === step && current.exact ? raw.trim() : (step === 0 && Q.entry === "link" ? raw : norm(raw));
     if (!key) return false;
@@ -67,6 +80,7 @@
     const p = await unlock(step, key);
     if (btn) btn.disabled = false;
     if (!p) {
+      if (step > 0 || Q.entry !== "link") report("wrong", { step, guess: raw.trim().slice(0, 60) });
       if (msg) { msg.textContent = WRONG[Math.floor(Math.random() * WRONG.length)]; msg.className = "msg bad"; }
       if (form) { form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake"); }
       return false;
@@ -95,6 +109,8 @@
       const k = decodeURIComponent(location.hash.slice(1));
       if (k && await submit(0, k)) { history.replaceState(null, "", location.pathname); return; }
     }
+    if (urlP) history.replaceState(null, "", location.pathname + location.hash);
+    if (!last) report("at", { step: 0, total: Q.data.steps.length });
     if (last) show(last, false);
     $("#gate").classList.add("ready");
   }
@@ -140,6 +156,6 @@
   }
   function celebrate() { burst = true; if (cx && FX !== "none") flakes.push(...[...Array(FX === "hearts" ? 40 : 160)].map(() => mk(true))); }
 
-  window.KQ = { WIDGETS: {}, load, save, norm, decrypt, celebrate };
+  window.KQ = { WIDGETS: {}, load, save, norm, decrypt, celebrate, report };
   document.addEventListener("DOMContentLoaded", start);
 })();
