@@ -1,0 +1,187 @@
+:root {
+  --bg: #140d0a;
+  --bg2: #24160f;
+  --card: rgba(43, 28, 20, 0.78);
+  --line: rgba(216, 178, 110, 0.22);
+  --gold: #d8b26e;
+  --gold2: #f1d49b;
+  --cream: #f3e9dc;
+  --muted: #b9a58f;
+  --bad: #e88a7a;
+  --good: #9fd4a3;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(1200px 700px at 50% -10%, #3a2417 0%, var(--bg2) 35%, var(--bg) 75%) fixed;
+  color: var(--cream);
+  font: 16px/1.65 var(--sans);
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.top, main, footer { position: relative; z-index: 1; }
+
+.top {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  max-width: 860px; margin: 0 auto; padding: 22px 20px 0;
+}
+.brand { font: 600 20px var(--serif); letter-spacing: .04em; color: var(--gold); }
+.fragments { display: flex; gap: 6px; flex-wrap: wrap; }
+.frag {
+  font: 500 13px var(--mono); padding: 4px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(216,178,110,.08); color: var(--gold2);
+}
+.frag.new { animation: pop .9s ease; }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.15) } 100% { transform: scale(1) } }
+
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 40px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: clamp(22px, 4vw, 44px); backdrop-filter: blur(6px);
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  animation: rise .6s ease;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+.eyebrow { font: 500 12px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
+h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 0 0 18px; }
+h1 { font-size: clamp(36px, 6vw, 56px); }
+h1 em, h2 em { color: var(--gold2); font-weight: 500; }
+h2 { font-size: clamp(30px, 4.5vw, 42px); }
+.story { font: 500 20px/1.55 var(--serif); color: var(--cream); }
+.rules { color: var(--muted); }
+.aside { font-style: italic; color: var(--muted); font-family: var(--serif); font-size: 18px; }
+.center { text-align: center; }
+.mono { font-family: var(--mono); font-size: .92em; letter-spacing: .04em; white-space: nowrap; }
+b { color: var(--gold2); font-weight: 600; }
+
+.gained {
+  border: 1px dashed var(--gold); border-radius: 12px; padding: 12px 16px; margin: 0 0 22px;
+  background: rgba(216,178,110,.07); color: var(--muted);
+}
+.gained .mono { color: var(--gold2); font-size: 18px; }
+
+.answer { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+.answer input {
+  flex: 1 1 220px; min-width: 0; padding: 13px 16px; border-radius: 12px;
+  border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--cream);
+  font: 500 17px var(--mono); outline: none;
+}
+.answer input:focus { border-color: var(--gold); }
+button {
+  cursor: pointer; border: 0; border-radius: 12px; padding: 13px 22px;
+  background: linear-gradient(180deg, var(--gold2), var(--gold)); color: #2a1a10;
+  font: 600 15px var(--sans);
+}
+button:disabled { opacity: .6; cursor: wait; }
+button.ghost { background: transparent; color: var(--gold); border: 1px solid var(--line); padding: 8px 14px; }
+button.link { background: none; color: var(--muted); padding: 4px; font-weight: 400; text-decoration: underline; opacity: .6; }
+.msg { min-height: 1.6em; margin: 10px 0 0; }
+.msg.bad { color: var(--bad); animation: shake .4s; }
+.msg.good { color: var(--good); }
+@keyframes shake { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+.shake { animation: shake .4s; }
+
+details.hint { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); }
+details.hint summary { cursor: pointer; color: var(--gold); font-weight: 500; }
+details.hint[open] summary { margin-bottom: 6px; }
+
+ol.sentences { font: 500 21px/1.6 var(--serif); padding-left: 1.4em; }
+ol.sentences li { margin: 8px 0; padding-left: 6px; }
+ol.sentences li::marker { color: var(--gold); }
+
+.tools { display: flex; gap: 8px; justify-content: flex-end; margin: 10px 0; flex-wrap: wrap; }
+
+/* ---------- Wordoku ---------- */
+.wordoku {
+  display: grid; grid-template-columns: repeat(9, 1fr); width: min(100%, 468px); aspect-ratio: 1;
+  margin: 18px auto; border: 2px solid var(--gold); border-radius: 6px; overflow: hidden; background: rgba(0,0,0,.2);
+}
+.wordoku input {
+  width: 100%; height: 100%; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--gold2); text-align: center; text-transform: uppercase;
+  font: 600 clamp(16px, 4.6vw, 24px) var(--serif); outline: none; padding: 0; caret-color: transparent;
+}
+.wordoku input:nth-child(9n+3), .wordoku input:nth-child(9n+6) { border-right: 2px solid var(--gold); }
+.wordoku input:nth-child(n+19):nth-child(-n+27), .wordoku input:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--gold); }
+.wordoku input.given { color: var(--cream); }
+.wordoku input:focus { background: rgba(216,178,110,.18); }
+.wordoku input.circ { background-image: radial-gradient(circle, transparent 56%, var(--gold) 58%, var(--gold) 63%, transparent 65%); }
+.wordoku input.clash { color: var(--bad); }
+
+/* ---------- Lock ---------- */
+.napkin { list-style: none; padding: 0; margin: 10px 0 24px; display: grid; gap: 10px; }
+.napkin li { display: flex; gap: 16px; align-items: center; }
+.napkin .code { font: 600 22px var(--mono); letter-spacing: .3em; color: var(--gold2); min-width: 86px; }
+.napkin .clue { color: var(--cream); font-family: var(--serif); font-size: 19px; }
+.wheels { display: flex; gap: 14px; justify-content: center; margin: 12px 0; }
+.wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wheel button { padding: 4px 16px; background: transparent; color: var(--gold); border: 1px solid var(--line); }
+.wheel .d {
+  width: 64px; height: 76px; display: grid; place-items: center; border-radius: 12px;
+  font: 600 40px var(--mono); color: var(--gold2);
+  background: linear-gradient(180deg, #120b08, #2c1c13 50%, #120b08); border: 1px solid var(--gold);
+}
+
+/* ---------- Cryptogram ---------- */
+.crypto { display: flex; flex-wrap: wrap; gap: 14px 22px; margin: 18px 0; }
+.crypto .word { display: flex; gap: 3px; }
+.crypto .ch { display: flex; flex-direction: column; align-items: center; width: 24px; }
+.crypto .ch input {
+  width: 24px; height: 30px; border: 0; border-bottom: 2px solid var(--gold); background: transparent;
+  color: var(--gold2); text-align: center; text-transform: uppercase; font: 600 19px var(--mono); padding: 0; outline: none;
+}
+.crypto .ch input:focus { background: rgba(216,178,110,.15); }
+.crypto .ch.same input { background: rgba(216,178,110,.12); }
+.crypto .ch span { font: 500 13px var(--mono); color: var(--muted); margin-top: 3px; }
+.crypto .p { font: 600 19px var(--mono); color: var(--muted); align-self: flex-start; padding-top: 3px; }
+
+/* ---------- Nonogram ---------- */
+.nono-wrap { overflow-x: auto; margin: 16px 0; }
+table.nono { border-collapse: collapse; margin: 0 auto; user-select: none; touch-action: manipulation; }
+table.nono td { padding: 0; }
+table.nono td.cell {
+  width: 22px; height: 22px; border: 1px solid rgba(243,233,220,.18); cursor: pointer; position: relative;
+}
+table.nono td.cell.f { background: var(--cream); }
+table.nono td.cell.x::after { content: "·"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+table.nono td.cell.b5 { border-right: 2px solid var(--gold); }
+table.nono tr.b5 td.cell { border-bottom: 2px solid var(--gold); }
+table.nono td.rc { text-align: right; padding-right: 8px; font: 500 12px var(--mono); color: var(--gold2); white-space: nowrap; }
+table.nono td.cc { vertical-align: bottom; text-align: center; font: 500 12px/1.25 var(--mono); color: var(--gold2); padding-bottom: 4px; }
+table.nono td.done { color: var(--muted); opacity: .45; }
+
+/* ---------- Final ---------- */
+.letter { font: 500 22px/1.65 var(--serif); }
+.letter .big { font: 600 clamp(20px, 4vw, 30px) var(--mono); color: var(--gold2); text-align: center; letter-spacing: .02em; }
+.letter .sign { text-align: right; color: var(--gold); }
+
+footer { text-align: center; padding-bottom: 30px; }
+.print-only { display: none; }
+
+/* ---------- Print: black & white, only the puzzle ---------- */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; color: #000; font-size: 12pt; }
+  #snow, .no-print, .top, footer, .answer, .msg, details, .story, .aside, .tools, .gained, h2, .eyebrow, #gate { display: none !important; }
+  body.printing #stage > *:not(.print-area) { display: none !important; }
+  .card { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; animation: none; }
+  .print-only { display: block; font: 600 22pt var(--serif); color: #000; margin: 0 0 8mm; }
+  .rules, .rules b, b { color: #000; }
+  .wordoku { width: 150mm; border-color: #000; background: none; margin: 8mm auto; }
+  .wordoku input { color: #000 !important; border-color: #999; font-size: 20pt; }
+  .wordoku input:not(.given) { color: transparent !important; }
+  .wordoku input:nth-child(9n+3), .wordoku input:nth-child(9n+6) { border-right-color: #000; }
+  .wordoku input:nth-child(n+19):nth-child(-n+27), .wordoku input:nth-child(n+46):nth-child(-n+54) { border-bottom-color: #000; }
+  .wordoku input.circ { background-image: radial-gradient(circle, transparent 60%, #000 62%, #000 66%, transparent 68%); }
+  table.nono td.cell { width: 6.4mm; height: 6.4mm; border-color: #888; background: none !important; }
+  table.nono td.cell.x::after { content: ""; }
+  table.nono td.cell.b5 { border-right-color: #000; }
+  table.nono tr.b5 td.cell { border-bottom-color: #000; }
+  table.nono td.rc, table.nono td.cc { color: #000; opacity: 1; font-size: 9pt; }
+  .napkin .code, .napkin .clue { color: #000; }
+  .wheels { display: none; }
+  .crypto .ch input { color: transparent; border-bottom-color: #000; }
+  .crypto .ch span, .crypto .p { color: #000; }
+}
