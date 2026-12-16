@@ -1,0 +1,37 @@
+/* Door VI: opera house: burgundy velvet, gold, candlelight */
+.theme-velvet {
+  --bg: #1a0609; --bg2: #3a0c16; --card: rgba(34,8,14,.88); --line: rgba(222,186,120,.20);
+  --gold: #deba78; --gold2: #f3d9a4; --cream: #f6e9d6; --muted: #c4a8a0; --bad: #ff8a7a; --good: #9fd3a8;
+  --accent: #deba78; --cellbg: rgba(222,186,120,.06); --cardface: #2a0a12; --grid: rgba(222,186,120,.25);
+  --serif: "Playfair Display", Georgia, serif; --sans: "Lato", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+.theme-velvet { background:
+  radial-gradient(900px 500px at 50% -5%, rgba(255,214,150,.16), transparent 60%),
+  repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 18px, rgba(255,255,255,.015) 18px 36px),
+  linear-gradient(180deg, var(--bg2), var(--bg)) fixed; }
+.theme-velvet .card { box-shadow: 0 30px 90px rgba(0,0,0,.55), inset 0 0 0 1px rgba(222,186,120,.18); }
+.theme-velvet h1, .theme-velvet h2 { font-weight: 500; color: var(--gold2); }
+.theme-velvet .story { font: 400 20px/1.6 var(--serif); }
+.theme-velvet button { background: linear-gradient(180deg, #e8c98d, #b98f4e); color: #2a0a12; }
+.theme-velvet button.ghost { background: transparent; color: var(--gold); }
+.theme-velvet button.link { background: none; color: var(--muted); }
+.theme-velvet .answer input { background: rgba(0,0,0,.35); color: var(--cream); border-color: var(--line); }
+.theme-velvet .letter { font: 400 20px/1.7 var(--serif); }
+.theme-velvet a { color: var(--gold2); }
+
+/* programme note: some letters are dressed a little differently tonight */
+.programme { margin: 18px 0; padding: 22px 26px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.25); }
+.programme h3 { margin: 0 0 4px; font: 700 13px var(--sans); letter-spacing: .3em; color: var(--gold); text-align: center; }
+.programme .sub { text-align: center; font: italic 500 16px var(--serif); color: var(--muted); margin: 0 0 14px; }
+.programme p { font: 400 19px/1.75 var(--serif); margin: 0; }
+.programme .t { color: #f7d27e; font-style: italic; }
+
+/* media + field notes */
+.media { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.25); text-align: center; }
+.media audio { width: 100%; margin: 6px 0 10px; }
+.media img { width: 100%; height: auto; border-radius: 10px; display: block; margin-bottom: 12px; }
+.media .dl { display: inline-block; padding: 9px 16px; border: 1px solid var(--gold); border-radius: 999px; text-decoration: none; font: 700 14px var(--sans); }
+.field { margin: 16px 0; padding: 14px 18px; border-left: 3px solid var(--gold); background: rgba(222,186,120,.06); border-radius: 0 12px 12px 0; }
+.field summary { cursor: pointer; font: 700 15px var(--sans); color: var(--gold2); }
+.field p, .field li { font: 400 16px/1.6 var(--sans); color: var(--cream); }
+.field code { font: 500 14px var(--mono); color: var(--gold2); }

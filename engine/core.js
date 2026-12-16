@@ -129,7 +129,7 @@
   function mk(top) { return { x: Math.random() * cv.width, y: top ? -20 : Math.random() * cv.height, r: (Math.random() * 1.8 + .6) * devicePixelRatio, s: Math.random() * .6 + .25, w: Math.random() * 6.28 }; }
   if (cx && FX !== "none") {
     size(); addEventListener("resize", size);
-    flakes = [...Array(FX === "hearts" ? 26 : FX === "petals" || FX === "leaves" ? 34 : 90)].map(() => mk(false));
+    flakes = [...Array(FX === "hearts" ? 26 : FX === "petals" || FX === "leaves" ? 34 : FX === "dust" ? 70 : 90)].map(() => mk(false));
     const col = getComputedStyle(document.body);
     (function tick() {
       cx.clearRect(0, 0, cv.width, cv.height);
@@ -147,7 +147,7 @@
         } else if (FX === "hearts") {
           cx.font = `${f.r * 7}px serif`; cx.globalAlpha = .35; cx.fillText(f.r > 1.6 * devicePixelRatio ? "🐾" : "♥", f.x, f.y); cx.globalAlpha = 1;
         } else {
-          cx.beginPath(); cx.fillStyle = burst && f.r > 2 ? col.getPropertyValue("--gold2") : "rgba(243,233,220,.55)";
+          cx.beginPath(); cx.fillStyle = burst && f.r > 2 ? col.getPropertyValue("--gold2") : FX === "dust" ? `rgba(240,200,130,${.25 + f.s * .5})` : "rgba(243,233,220,.55)";
           cx.arc(f.x, f.y, f.r, 0, 6.28); cx.fill();
         }
       }
