@@ -322,4 +322,84 @@
     function read() { out.textContent = "Reading the zigzag: " + [...Array(len)].map((_, x) => st[x] || "·").join(""); }
     wrap.append(t); el.replaceWith(wrap); wrap.after(out); read();
   };
+
+  // ---------- Keyword crossword: data-rows='[{"c":clue,"n":len,"k":keyIndex,"h":sha256("xw:"+WORD)}]' ----------
+  // Every row is one word; the highlighted column, read top to bottom, is the keyword.
+  W.xword = (el, n) => {
+    const rows = JSON.parse(el.dataset.rows), k = "x" + n, st = load(k, {});
+    const shift = Math.max(...rows.map((r) => r.k));
+    const width = Math.max(...rows.map((r) => shift - r.k + r.n));
+    const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const box = document.createElement("div"); box.className = "xword";
+    const grid = document.createElement("div"); grid.className = "xgrid";
+    grid.style.gridTemplateColumns = `2.2em repeat(${width}, var(--xcell))`;
+    const inputs = [];
+    rows.forEach((r, ri) => {
+      const num = document.createElement("div"); num.className = "xnum"; num.textContent = ri + 1; grid.append(num);
+      inputs[ri] = [];
+      for (let x = 0; x < width; x++) {
+        const i = x - (shift - r.k);
+        const c = document.createElement("div");
+        if (i < 0 || i >= r.n) { c.className = "xblank"; grid.append(c); continue; }
+        c.className = "xcell" + (i === r.k ? " xkey" : "");
+        const inp = document.createElement("input");
+        inp.maxLength = 1; inp.value = (st[ri] || "")[i] || ""; inp.setAttribute("aria-label", `word ${ri + 1}, letter ${i + 1}`);
+        inp.addEventListener("input", () => {
+          inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "").slice(-1);
+          const w = inputs[ri].map((q) => q.value || " ").join("");
+          st[ri] = w; save(k, st); check(ri);
+          if (inp.value) inputs[ri][i + 1]?.focus();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !inp.value) inputs[ri][i - 1]?.focus();
+          if (e.key === "ArrowRight") inputs[ri][i + 1]?.focus();
+          if (e.key === "ArrowLeft") inputs[ri][i - 1]?.focus();
+          if (e.key === "ArrowDown") (inputs[ri + 1]?.[Math.min(i, inputs[ri + 1].length - 1)])?.focus();
+          if (e.key === "ArrowUp") (inputs[ri - 1]?.[Math.min(i, inputs[ri - 1].length - 1)])?.focus();
+        });
+        c.append(inp); grid.append(c); inputs[ri].push(inp);
+      }
+    });
+    const clues = document.createElement("ol"); clues.className = "xclues";
+    rows.forEach((r) => { const li = document.createElement("li"); li.innerHTML = `${r.c} <span class="xlen">(${r.n})</span>`; clues.append(li); });
+    const keyline = document.createElement("p"); keyline.className = "xkeyline";
+    async function check(ri) {
+      const w = inputs[ri].map((q) => q.value).join("");
+      const ok = w.length === rows[ri].n && (await sha("xw:" + w)) === rows[ri].h;
+      inputs[ri].forEach((q) => q.parentElement.classList.toggle("ok", ok));
+      clues.children[ri].classList.toggle("ok", ok);
+      keyline.innerHTML = "The highlighted column reads: <b>" + rows.map((r, j) => inputs[j][r.k].value || "·").join(" ") + "</b>";
+    }
+    box.append(grid, keyline, clues); el.replaceWith(box);
+    rows.forEach((_, ri) => check(ri));
+  };
+
+  // ---------- Light table (visual cryptography): data-src = share A; the player loads share B from her own disk ----------
+  W.lighttable = (el) => {
+    const src = el.dataset.src;
+    const box = document.createElement("div"); box.className = "lighttable";
+    box.innerHTML = `<div class="lt-stage"><img class="lt-a" src="${esc(src)}" alt="the first cup" draggable="false"><img class="lt-b" alt="" hidden draggable="false"></div>
+      <div class="lt-tools"><label class="lt-load">☕ Put the second cup on the table<input type="file" accept="image/png,image/*" hidden></label>
+      <span class="lt-msg">The second cup is not here yet.</span></div>`;
+    const stage = box.querySelector(".lt-stage"), b = box.querySelector(".lt-b"), msg = box.querySelector(".lt-msg");
+    let ox = 40, oy = 26, drag = null;
+    const place = () => { b.style.transform = `translate(${ox}px, ${oy}px)`; };
+    box.querySelector("input").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const url = URL.createObjectURL(f);
+      b.onload = () => { b.hidden = false; place(); msg.textContent = "Drag the second cup until the two line up exactly."; };
+      b.src = url;
+    });
+    b.addEventListener("pointerdown", (e) => { drag = { x: e.clientX - ox, y: e.clientY - oy }; b.setPointerCapture(e.pointerId); });
+    b.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      ox = e.clientX - drag.x; oy = e.clientY - drag.y;
+      const snap = Math.max(4, stage.clientWidth / 80);
+      if (Math.abs(ox) < snap && Math.abs(oy) < snap) { ox = 0; oy = 0; msg.textContent = "✓ Aligned. Now read it."; stage.classList.add("aligned"); }
+      else { stage.classList.remove("aligned"); msg.textContent = "Keep going… the cups must sit exactly on top of each other."; }
+      place();
+    });
+    b.addEventListener("pointerup", () => { drag = null; });
+    el.replaceWith(box);
+  };
 })();

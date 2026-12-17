@@ -276,3 +276,28 @@ table.braid td.on input { width: 20px; height: 24px; border: 0; border-bottom: 2
 .braid-read { word-break: break-all; color: var(--muted); }
 .askhint { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 .askhint a { color: var(--gold); }
+/* keyword crossword */
+.xword { --xcell: clamp(26px, 6.6vw, 36px); margin: 16px 0; }
+.xgrid { display: grid; gap: 3px; justify-content: center; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+.xnum { font: 600 13px var(--mono); color: var(--muted); text-align: right; padding-right: 6px; }
+.xcell, .xblank { width: var(--xcell); height: var(--xcell); }
+.xcell { border: 1px solid var(--grid); border-radius: 5px; background: var(--cellbg); }
+.xcell.xkey { background: rgba(214,160,90,.28); border-color: var(--gold); }
+.xcell.ok { border-color: var(--good); }
+.xcell input { width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font: 700 calc(var(--xcell) * .5) var(--mono); color: var(--cream); text-transform: uppercase; padding: 0; outline: none; }
+.xkeyline { text-align: center; color: var(--muted); font: 500 15px var(--mono); }
+.xkeyline b { color: var(--gold2); letter-spacing: .15em; }
+.xclues { margin: 10px 0 0; padding-left: 1.6em; }
+.xclues li { margin: 6px 0; line-height: 1.5; }
+.xclues li.ok { color: var(--good); }
+.xclues li.ok::after { content: " ✓"; }
+.xlen { color: var(--muted); font-size: .9em; }
+/* light table */
+.lighttable { margin: 16px 0; }
+.lt-stage { position: relative; overflow: hidden; border-radius: 12px; background: #fff; touch-action: none; border: 1px solid var(--line); }
+.lt-stage img { display: block; width: 100%; height: auto; image-rendering: pixelated; user-select: none; }
+.lt-b { position: absolute; left: 0; top: 0; mix-blend-mode: multiply; cursor: grab; opacity: .97; }
+.lt-stage.aligned { box-shadow: 0 0 0 3px var(--good); }
+.lt-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
+.lt-load { cursor: pointer; padding: 9px 16px; border: 1px solid var(--gold); border-radius: 999px; font: 700 14px var(--sans); color: var(--gold2); }
+.lt-msg { color: var(--muted); font-size: 15px; }
