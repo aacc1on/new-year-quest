@@ -402,4 +402,122 @@
     b.addEventListener("pointerup", () => { drag = null; });
     el.replaceWith(box);
   };
+
+  const sha256 = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  const hexOf = (u) => [...u].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  // ---------- Network builder: data-rows [{q,h,x}]; every right answer decrypts one letter and powers the link ----------
+  W.netbuild = (el, n) => {
+    const rows = JSON.parse(el.dataset.rows), k = "nb" + n, st = load(k, {});
+    const box = document.createElement("div"); box.className = "netbuild";
+    box.innerHTML = `<svg class="nb-map" viewBox="0 0 600 170" role="img" aria-label="Two hosts and the link between them">
+        <line class="nb-wire" x1="130" y1="75" x2="470" y2="75"/><line class="nb-live" x1="130" y1="75" x2="470" y2="75" pathLength="100"/>
+        <g class="nb-host"><rect x="50" y="40" width="80" height="70" rx="10"/><text x="90" y="82">?</text><text class="nb-ip" x="90" y="138">unknown</text></g>
+        <g class="nb-host"><rect x="470" y="40" width="80" height="70" rx="10"/><text x="510" y="82">you</text><text class="nb-ip" x="510" y="138">172.16.20.26</text></g>
+        <text class="nb-state" x="300" y="55"></text></svg>
+      <ol class="nb-list"></ol><p class="nb-word" aria-live="polite"></p>`;
+    const list = box.querySelector(".nb-list"), word = box.querySelector(".nb-word"), letters = rows.map(() => "·");
+    const draw = () => {
+      const ok = letters.filter((c) => c !== "·").length;
+      box.querySelector(".nb-live").style.strokeDasharray = `${ok / rows.length * 100} 100`;
+      box.querySelector(".nb-state").textContent = ok === rows.length ? "link is up" : `link ${Math.round(ok / rows.length * 100)}%`;
+      box.classList.toggle("up", ok === rows.length);
+      word.innerHTML = "Read from top to bottom: <b>" + letters.join(" ") + "</b>";
+    };
+    rows.forEach((r, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<label><span>${r.q}</span><input autocomplete="off" autocapitalize="off" spellcheck="false"></label><b class="nb-letter">·</b>`;
+      const inp = li.querySelector("input"); inp.value = st[i] || "";
+      let run = 0;
+      const check = async () => {
+        const me = ++run, a = inp.value.trim().replace(/\s/g, "").replace(/^\//, "");
+        const good = hexOf(await sha256("nq:" + a)) === r.h, pad = good ? (await sha256("nl:" + a))[0] : 0;
+        if (me !== run) return;
+        letters[i] = good ? String.fromCharCode(r.x ^ pad) : "·";
+        li.classList.toggle("ok", good); li.querySelector(".nb-letter").textContent = letters[i];
+        if (i === 2) box.querySelector(".nb-ip").textContent = good ? a : "unknown";
+        draw();
+      };
+      inp.addEventListener("input", () => { st[i] = inp.value; save(k, st); check(); });
+      list.append(li); check();
+    });
+    el.replaceWith(box); draw();
+  };
+
+  // ---------- Firewall: a small iptables (INPUT chain, first match wins) tested with a list of packets ----------
+  const ip2n = (a) => { const p = a.split("."); return p.length === 4 && p.every((x) => /^\d{1,3}$/.test(x) && +x < 256) ? p.reduce((s, x) => s * 256 + +x, 0) : null; };
+  function parseRules(text) {
+    const fw = { policy: "ACCEPT", rules: [], errors: [] };
+    text.split("\n").forEach((raw, li) => {
+      const line = raw.replace(/#.*/, "").trim(); if (!line) return;
+      const t = line.split(/\s+/), bad = (m) => { throw new Error(`line ${li + 1}: ${m}`); };
+      try {
+        if (t[0] === "sudo") t.shift();
+        if (t[0] === "iptables") t.shift();
+        const cmd = t.shift();
+        if (cmd === "-F" || cmd === "--flush") { fw.rules = []; return; }
+        if (!["-P", "--policy", "-A", "--append", "-I", "--insert"].includes(cmd)) bad(`I don't know "${cmd || "(empty)"}". Start with -P, -A or -I.`);
+        const chain = t.shift();
+        if (chain !== "INPUT") bad(`only the INPUT chain is guarded here (you wrote "${chain || "nothing"}").`);
+        if (cmd === "-P" || cmd === "--policy") { const p = t.shift(); if (!["ACCEPT", "DROP"].includes(p) || t.length) bad("a policy is ACCEPT or DROP."); fw.policy = p; return; }
+        let pos = 0; if (cmd[1] === "I" || cmd === "--insert") if (/^\d+$/.test(t[0] || "")) pos = Math.max(0, +t.shift() - 1);
+        const r = { m: [], line: li + 1 }; let neg = false;
+        const add = (f) => { const no = neg; neg = false; r.m.push((p) => f(p) !== no); };
+        while (t.length) {
+          const o = t.shift();
+          if (o === "!") { neg = true; continue; }
+          const v = t.shift(); if (v === undefined) bad(`"${o}" needs a value.`);
+          if (o === "-s" || o === "--source") {
+            const [a, m = "32"] = v.split("/"), base = ip2n(a); if (base === null || !/^\d+$/.test(m) || +m > 32) bad(`"${v}" is not an address.`);
+            const size = 2 ** (32 - +m); add((p) => Math.floor(ip2n(p.src) / size) === Math.floor(base / size));
+          } else if (o === "-p" || o === "--protocol") {
+            if (!["tcp", "udp", "icmp", "all"].includes(v)) bad(`unknown protocol "${v}".`);
+            r.p = neg ? "" : v; add((p) => v === "all" || p.proto === v);
+          } else if (o === "--dport" || o === "--destination-port") {
+            if (r.p !== "tcp" && r.p !== "udp") bad("--dport needs -p tcp or -p udp before it.");
+            const g = v.match(/^(\d+)(?::(\d+))?$/); if (!g) bad(`"${v}" is not a port.`);
+            add((p) => p.dport >= +g[1] && p.dport <= +(g[2] || g[1]));
+          } else if (o === "-i" || o === "--in-interface") add((p) => p.i === v);
+          else if (o === "-m" || o === "--match") { if (!["conntrack", "state", "tcp", "udp", "icmp", "comment"].includes(v)) bad(`module "${v}" is not installed here.`); }
+          else if (o === "--ctstate" || o === "--state") {
+            const s = v.split(","); s.forEach((x) => { if (!["NEW", "ESTABLISHED", "RELATED", "INVALID"].includes(x)) bad(`unknown state "${x}".`); });
+            add((p) => s.includes(p.state));
+          } else if (o === "--icmp-type") { if (!["echo-request", "8"].includes(v)) bad("only echo-request is used here."); add((p) => p.proto === "icmp"); }
+          else if (o === "-j" || o === "--jump") { if (!["ACCEPT", "DROP", "REJECT"].includes(v)) bad(`-j ACCEPT, DROP or REJECT (you wrote "${v}").`); r.j = v; }
+          else bad(`I don't know the option "${o}".`);
+        }
+        if (!r.j) bad("the rule has no -j: what should happen to the packet?");
+        if (cmd === "-I" || cmd === "--insert") fw.rules.splice(pos, 0, r); else fw.rules.push(r);
+      } catch (e) { fw.errors.push(e.message); }
+    });
+    return fw;
+  }
+  W.firewall = (el, n) => {
+    const spec = JSON.parse(el.dataset.spec), k = "fw" + n;
+    const box = document.createElement("div"); box.className = "firewall";
+    box.innerHTML = `<textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Firewall rules" placeholder="# one rule per line"></textarea>
+      <div class="fw-bar"><button type="button">Apply the policy</button><span class="fw-score" role="status"></span></div><ul class="fw-err"></ul><ol class="fw-tests"></ol><p class="fw-word" hidden></p>`;
+    const ta = box.querySelector("textarea"), err = box.querySelector(".fw-err"), list = box.querySelector(".fw-tests"), word = box.querySelector(".fw-word");
+    ta.value = load(k, ""); ta.addEventListener("input", () => save(k, ta.value));
+    box.querySelector("button").addEventListener("click", async () => {
+      const fw = parseRules(ta.value); err.innerHTML = fw.errors.map((e) => `<li>${esc(e)}</li>`).join(""); word.hidden = true; list.innerHTML = "";
+      const score = box.querySelector(".fw-score");
+      if (fw.errors.length) { score.textContent = "The policy was not loaded."; return; }
+      let bits = "", good = 0;
+      spec.tests.forEach((p) => {
+        const hit = fw.rules.findIndex((r) => r.m.every((f) => f(p))), pass = (hit < 0 ? fw.policy : fw.rules[hit].j) === "ACCEPT" ? 1 : 0, ok = pass === p.want;
+        bits += pass; good += ok;
+        const li = document.createElement("li"); li.className = ok ? "ok" : "bad";
+        li.innerHTML = `<b>${esc(p.label)}</b><code>${esc(`${p.i} ${p.src} ${p.proto}${p.dport ? "/" + p.dport : ""} ${p.state}`)}</code><span>${pass ? "let in" : "dropped"} by ${hit < 0 ? "the default policy" : "your line " + fw.rules[hit].line}${ok ? "" : `. Wrong: ${esc(p.why)}.`}</span>`;
+        list.append(li);
+      });
+      score.textContent = `${good} of ${spec.tests.length} packets treated correctly`;
+      if (good === spec.tests.length) {
+        const pad = await sha256("fw:" + bits);
+        word.innerHTML = `The wall holds. Its name is <b>${esc(String.fromCharCode(...spec.word.map((c, i) => c ^ pad[i])))}</b>`; word.hidden = false;
+        KQ.report("sub", { step: n, label: "the firewall holds" });
+      }
+    });
+    el.replaceWith(box);
+  };
 })();

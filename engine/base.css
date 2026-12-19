@@ -301,3 +301,24 @@ table.braid td.on input { width: 20px; height: 24px; border: 0; border-bottom: 2
 .lt-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
 .lt-load { cursor: pointer; padding: 9px 16px; border: 1px solid var(--gold); border-radius: 999px; font: 700 14px var(--sans); color: var(--gold2); }
 .lt-msg { color: var(--muted); font-size: 15px; }
+
+/* network builder */
+.nb-map { width: 100%; height: auto; display: block; margin: 10px 0; }
+.nb-map rect { fill: var(--cellbg); stroke: var(--line); stroke-width: 2; }
+.nb-map text { fill: var(--cream); font: 600 17px var(--mono); text-anchor: middle; }
+.nb-map .nb-ip, .nb-map .nb-state { fill: var(--muted); font-size: 15px; }
+.nb-wire { stroke: var(--line); stroke-width: 3; stroke-dasharray: 5 7; }
+.nb-live { stroke: var(--gold); stroke-width: 4; stroke-dasharray: 0 100; transition: stroke-dasharray .5s; }
+.netbuild.up .nb-map rect { stroke: var(--gold); } .netbuild.up .nb-state { fill: var(--good); }
+.nb-list { padding-left: 1.5em; } .nb-list li { margin: 14px 0; position: relative; padding-right: 38px; line-height: 1.5; }
+.nb-list input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--cellbg); color: var(--cream); font: 500 16px var(--mono); }
+.nb-list li.ok input { border-color: var(--good); }
+.nb-letter { position: absolute; right: 4px; bottom: 9px; font: 700 20px var(--mono); color: var(--muted); } .nb-list li.ok .nb-letter { color: var(--gold2); }
+.nb-word, .fw-word { text-align: center; font: 500 16px var(--mono); color: var(--muted); } .nb-word b, .fw-word b { color: var(--gold2); letter-spacing: .12em; }
+/* firewall */
+.firewall textarea { width: 100%; box-sizing: border-box; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.4); color: var(--cream); font: 500 14px/1.7 var(--mono); resize: vertical; white-space: pre; overflow-x: auto; }
+.fw-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 10px 0; } .fw-score { font: 600 15px var(--sans); color: var(--cream); }
+.fw-err { color: var(--bad); font: 500 14px/1.6 var(--mono); padding-left: 1.2em; }
+.fw-tests { padding-left: 2em; } .fw-tests li { margin: 10px 0; line-height: 1.45; } .fw-tests code, .fw-tests span { display: block; overflow-wrap: anywhere; }
+.fw-tests code { font: 500 13px var(--mono); color: var(--muted); } .fw-tests span { font-size: 15px; }
+.fw-tests li.ok span { color: var(--good); } .fw-tests li.bad span { color: var(--bad); }

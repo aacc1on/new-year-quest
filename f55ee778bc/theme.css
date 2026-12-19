@@ -1,0 +1,25 @@
+/* Door VIII: a cable in the dark. Deep green-blue night, one teal signal, one amber status light */
+.theme-wire {
+  --bg: #050d10; --bg2: #0c1d22; --card: rgba(9,22,27,.93); --line: rgba(120,200,195,.22);
+  --gold: #5fd0c4; --gold2: #a5ece2; --cream: #dcebea; --muted: #8fa9aa; --bad: #ffa27a; --good: #8fe3a4;
+  --accent: #f0b65a; --cellbg: rgba(120,200,195,.06); --cardface: #0c1d22; --grid: rgba(120,200,195,.3);
+  --serif: "Spectral", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+.theme-wire { background: linear-gradient(180deg, var(--bg2), var(--bg)) fixed; }
+.theme-wire h1, .theme-wire h2 { font-weight: 400; color: var(--gold2); }
+.theme-wire .story { font: 400 20px/1.6 var(--serif); }
+.theme-wire button { background: var(--gold); color: #04211e; }
+.theme-wire button.link { background: none; color: var(--muted); }
+.theme-wire .answer input { background: rgba(0,0,0,.35); color: var(--cream); border-color: var(--line); }
+.theme-wire .letter { font: 400 20px/1.7 var(--serif); }
+.theme-wire a { color: var(--gold2); }
+.file8 { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 20px 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--cellbg); }
+.file8 a { font: 600 18px var(--mono); } .file8 span { color: var(--muted); font-size: 15px; }
+.note8 { margin: 18px 0; font: 400 17px/1.7 var(--serif); color: var(--accent); }
+.policy8 { padding-left: 1.5em; } .policy8 li { margin: 8px 0; line-height: 1.5; }
+.field { margin: 16px 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; }
+.field summary { cursor: pointer; font: 700 15px var(--sans); color: var(--gold2); }
+.field p { font: 400 16px/1.6 var(--sans); }
+.theme-wire code { font: 500 .88em var(--mono); color: var(--gold2); overflow-wrap: anywhere; }
+.field table { border-collapse: collapse; margin: 8px 0; font: 400 15px/1.5 var(--sans); }
+.field td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; }

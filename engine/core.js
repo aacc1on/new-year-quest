@@ -129,11 +129,17 @@
   function mk(top) { return { x: Math.random() * cv.width, y: top ? -20 : Math.random() * cv.height, r: (Math.random() * 1.8 + .6) * devicePixelRatio, s: Math.random() * .6 + .25, w: Math.random() * 6.28 }; }
   if (cx && FX !== "none") {
     size(); addEventListener("resize", size);
-    flakes = [...Array(FX === "hearts" ? 26 : FX === "petals" || FX === "leaves" ? 34 : FX === "dust" ? 70 : FX === "steam" ? 22 : 90)].map(() => mk(false));
+    flakes = [...Array(FX === "hearts" ? 26 : FX === "petals" || FX === "leaves" ? 34 : FX === "dust" ? 70 : FX === "steam" ? 22 : FX === "packets" ? 30 : 90)].map(() => mk(false));
     const col = getComputedStyle(document.body);
     (function tick() {
       cx.clearRect(0, 0, cv.width, cv.height);
       for (const f of flakes) {
+        if (FX === "packets") { // short signals running along invisible wires
+          const d = f.r > 1.5 * devicePixelRatio ? 1 : -1, len = f.r * 16; f.x += d * f.s * 5 * devicePixelRatio * (burst ? 2 : 1);
+          if (f.x > cv.width + len || f.x < -len) { f.x = d > 0 ? -len : cv.width + len; f.y = Math.random() * cv.height; }
+          const g = cx.createLinearGradient(f.x - d * len, 0, f.x, 0); g.addColorStop(0, "rgba(120,220,210,0)"); g.addColorStop(1, "rgba(120,220,210,.4)");
+          cx.strokeStyle = g; cx.lineWidth = devicePixelRatio; cx.beginPath(); cx.moveTo(f.x - d * len, f.y); cx.lineTo(f.x, f.y); cx.stroke(); continue;
+        }
         f.y += (FX === "hearts" || FX === "steam" ? -.6 : 1) * f.s * devicePixelRatio * (burst ? 2 : 1); f.w += .01; f.x += Math.sin(f.w) * .3 * devicePixelRatio;
         if (f.y > cv.height + 20 || f.y < -30) { Object.assign(f, mk(true)); if (FX === "hearts" || FX === "steam") f.y = cv.height + 20; }
         if (FX === "steam") { // soft rising wisps
